@@ -236,6 +236,13 @@ class UrevoTreadmill:
             self._reconnect_task = None
         await self._async_disconnect()
 
+    async def async_toggle_connection(self) -> None:
+        """Toggle: release if connected/connecting, connect if released."""
+        if self.state.connected or not self._released:
+            await self.async_release()
+        else:
+            await self.async_connect()
+
     async def _async_ensure_connected(self) -> BleakClient:
         if self._released:
             raise ConnectionError(

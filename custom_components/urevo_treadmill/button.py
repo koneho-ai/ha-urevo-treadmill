@@ -21,6 +21,7 @@ BUTTONS: tuple[tuple[str, str, Callable[[UrevoTreadmill], Awaitable[None]]], ...
     ("start_pause", "mdi:play-pause", lambda d: d.async_toggle_start_pause()),
     ("connect", "mdi:bluetooth-connect", lambda d: d.async_connect()),
     ("release", "mdi:bluetooth-off", lambda d: d.async_release()),
+    ("toggle_connection", "mdi:bluetooth", lambda d: d.async_toggle_connection()),
 )
 
 

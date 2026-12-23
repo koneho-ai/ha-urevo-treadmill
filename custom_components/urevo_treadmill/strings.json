@@ -53,6 +53,9 @@
       },
       "start_pause": {
         "name": "Start/Pause"
+      },
+      "toggle_connection": {
+        "name": "Toggle connection"
       }
     },
     "number": {
