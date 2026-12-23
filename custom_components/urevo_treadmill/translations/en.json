@@ -1,1 +1,90 @@
-{"config":{"abort":{"already_configured":"This treadmill is already configured."},"error":{"invalid_address":"That is not a valid MAC address."},"step":{"bluetooth_confirm":{"description":"Set up {name} ({address})?","title":"UREVO Treadmill"},"user":{"data":{"address":"Treadmill"},"description":"Pick a discovered treadmill, or enter its Bluetooth MAC address. The mill must be powered on and in range of a Bluetooth adapter or proxy.","title":"UREVO Treadmill"}}},"entity":{"binary_sensor":{"connected":{"name":"Connected"},"mill_on":{"name":"Mill on"},"session_active":{"name":"Session active"}},"button":{"end_session":{"name":"End session"},"pause":{"name":"Pause"},"resume":{"name":"Resume"},"start":{"name":"Start"}},"number":{"target_speed":{"name":"Target speed"}},"sensor":{"calories":{"name":"Calories"},"daily_calories":{"name":"Daily calories"},"daily_distance":{"name":"Daily distance"},"daily_duration":{"name":"Daily duration"},"daily_steps":{"name":"Daily steps"},"distance":{"name":"Distance"},"duration":{"name":"Duration"},"speed":{"name":"Speed"},"status":{"name":"Status"},"steps":{"name":"Steps"}}}}
+{
+  "config": {
+    "abort": {
+      "already_configured": "This treadmill is already configured."
+    },
+    "error": {
+      "invalid_address": "That is not a valid MAC address."
+    },
+    "step": {
+      "bluetooth_confirm": {
+        "description": "Set up {name} ({address})?",
+        "title": "UREVO Treadmill"
+      },
+      "user": {
+        "data": {
+          "address": "Treadmill"
+        },
+        "description": "Pick a discovered treadmill, or enter its Bluetooth MAC address. The mill must be powered on and in range of a Bluetooth adapter or proxy.",
+        "title": "UREVO Treadmill"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected"
+      },
+      "mill_on": {
+        "name": "Mill on"
+      },
+      "session_active": {
+        "name": "Session active"
+      }
+    },
+    "button": {
+      "end_session": {
+        "name": "End session"
+      },
+      "pause": {
+        "name": "Pause"
+      },
+      "resume": {
+        "name": "Resume"
+      },
+      "start": {
+        "name": "Start"
+      },
+      "start_pause": {
+        "name": "Start/Pause"
+      }
+    },
+    "number": {
+      "target_speed": {
+        "name": "Target speed"
+      }
+    },
+    "sensor": {
+      "calories": {
+        "name": "Calories"
+      },
+      "daily_calories": {
+        "name": "Daily calories"
+      },
+      "daily_distance": {
+        "name": "Daily distance"
+      },
+      "daily_duration": {
+        "name": "Daily duration"
+      },
+      "daily_steps": {
+        "name": "Daily steps"
+      },
+      "distance": {
+        "name": "Distance"
+      },
+      "duration": {
+        "name": "Duration"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "status": {
+        "name": "Status"
+      },
+      "steps": {
+        "name": "Steps"
+      }
+    }
+  }
+}

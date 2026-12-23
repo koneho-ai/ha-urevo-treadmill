@@ -222,8 +222,10 @@ class UrevoTreadmill:
 
     @callback
     def _on_notify(self, _sender, data: bytearray) -> None:
+        _LOGGER.debug("FFF1 notification: %s", bytes(data).hex(" "))
         frame = parse_frame(bytes(data))
         if frame is None:
+            _LOGGER.debug("Unparsed FFF1 frame (%d bytes)", len(data))
             return
         self._apply_frame(frame)
         self._notify()
@@ -321,6 +323,15 @@ class UrevoTreadmill:
             return
         await self._async_write(CMD_START_COLD)
         self._intended_state = "running"
+
+    async def async_toggle_start_pause(self) -> None:
+        """Pause if running/ramping, resume if paused, start if idle."""
+        if self.state.status_byte == 0x0A or self._intended_state == "paused":
+            await self.async_resume()
+        elif self.state.status_byte in ACTIVE_STATUSES:
+            await self.async_pause()
+        else:
+            await self.async_start_belt()
 
     async def async_pause(self) -> None:
         await self._async_write(CMD_PAUSE)

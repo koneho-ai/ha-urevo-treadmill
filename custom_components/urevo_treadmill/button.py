@@ -18,6 +18,7 @@ BUTTONS: tuple[tuple[str, str, Callable[[UrevoTreadmill], Awaitable[None]]], ...
     ("pause", "mdi:pause", lambda d: d.async_pause()),
     ("resume", "mdi:play-pause", lambda d: d.async_resume()),
     ("end_session", "mdi:stop", lambda d: d.async_end_session()),
+    ("start_pause", "mdi:play-pause", lambda d: d.async_toggle_start_pause()),
 )
 
 
