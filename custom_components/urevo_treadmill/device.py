@@ -2,8 +2,10 @@
 
 Talks through Home Assistant's Bluetooth stack, so the connection is
 routed via whichever adapter or ESPHome Bluetooth proxy hears the mill.
-Auto-connects when the mill advertises and stays connected (idle
-disconnect is a later refinement).
+Auto-connects when the mill advertises and stays connected. A held
+connection keeps the mill awake, so the user can release it (Connect /
+Release buttons): while released, advertisements do not reconnect and
+commands fail until Connect is pressed.
 """
 
 from __future__ import annotations
@@ -90,6 +92,7 @@ class UrevoTreadmill:
         self._unregister_callback: Callable[[], None] | None = None
         self._reconnect_task: asyncio.Task | None = None
         self._intended_state = "unknown"
+        self._released = False
         self._prev_counters: dict[str, float] = {}
         self._store: Store = Store(
             hass, 1, f"{DOMAIN}.{self.address.replace(':', '').lower()}.daily"
@@ -137,7 +140,11 @@ class UrevoTreadmill:
 
     @callback
     def _advertisement_callback(self, service_info, change) -> None:
-        if not self.state.connected and not self._connect_lock.locked():
+        if (
+            not self._released
+            and not self.state.connected
+            and not self._connect_lock.locked()
+        ):
             self.hass.async_create_task(self._async_connect())
 
     async def _async_connect(self) -> None:
@@ -192,7 +199,8 @@ class UrevoTreadmill:
         self._intended_state = "unknown"
         _LOGGER.info("Treadmill %s disconnected", self.address)
         self._notify()
-        self._schedule_reconnect()
+        if not self._released:
+            self._schedule_reconnect()
 
     def _schedule_reconnect(self) -> None:
         if self._reconnect_task and not self._reconnect_task.done():
@@ -200,6 +208,8 @@ class UrevoTreadmill:
 
         async def _later() -> None:
             await asyncio.sleep(RECONNECT_DELAY)
+            if self._released:
+                return
             # Only retry if an adapter/proxy can currently hear the mill.
             if bluetooth.async_ble_device_from_address(
                 self.hass, self.address, connectable=True
@@ -208,7 +218,29 @@ class UrevoTreadmill:
 
         self._reconnect_task = self.hass.async_create_task(_later())
 
+    async def async_connect(self) -> None:
+        """Connect (button): clears a previous release."""
+        self._released = False
+        await self._async_connect()
+
+    async def async_release(self) -> None:
+        """Release (button): disconnect and stay disconnected.
+
+        A held BLE connection keeps the mill out of power saving, so
+        releasing lets it sleep and frees it for the phone app. No
+        auto-reconnect from advertisements until Connect is pressed.
+        """
+        self._released = True
+        if self._reconnect_task:
+            self._reconnect_task.cancel()
+            self._reconnect_task = None
+        await self._async_disconnect()
+
     async def _async_ensure_connected(self) -> BleakClient:
+        if self._released:
+            raise ConnectionError(
+                "Treadmill connection is released; press Connect first"
+            )
         if self._client and self._client.is_connected:
             return self._client
         await self._async_connect()

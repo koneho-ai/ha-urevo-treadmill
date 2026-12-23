@@ -33,11 +33,17 @@
       }
     },
     "button": {
+      "connect": {
+        "name": "Connect"
+      },
       "end_session": {
         "name": "End session"
       },
       "pause": {
         "name": "Pause"
+      },
+      "release": {
+        "name": "Release connection"
       },
       "resume": {
         "name": "Resume"

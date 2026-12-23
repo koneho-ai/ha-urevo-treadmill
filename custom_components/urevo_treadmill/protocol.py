@@ -4,9 +4,10 @@ Pure protocol code with no Home Assistant dependencies, ported from the
 owner's treadspan project (python/PROTOCOL.md / python/urevo.py), which
 derived it from packet captures of the official app.
 
-Metric console assumed (URTM022): speed byte is 0.1 km/h, distance is
-0.01 km per unit (10 m). The distance unit still needs live validation
-against the console display.
+Metric console (URTM022, live-validated 2026-12-23): speed byte is
+0.1 km/h, distance is 1 m per unit (55 units at 1.2 km/h for ~176 s),
+and the checksum is sum(bytes[1:17]) XOR 0x5A -- the STX byte is not
+included, contrary to earlier captures from the imperial console.
 """
 
 from __future__ import annotations
@@ -79,12 +80,12 @@ def parse_frame(data: bytes) -> TreadmillFrame | None:
         return None
     frame = TreadmillFrame(status=data[2], speed_kmh=data[3] / 10.0)
     if len(data) >= 19:
-        # Checksum is sum(bytes[0:17]) XOR 0x5A; a mismatch in captures was
-        # sniffer bit-error, so reject the frame rather than trust it.
-        if data[17] != ((sum(data[:17]) & 0xFF) ^ 0x5A) or data[18] != 0x03:
+        # Checksum is sum(bytes[1:17]) XOR 0x5A (STX excluded; verified
+        # against live URTM022 frames 2026-12-23).
+        if data[17] != ((sum(data[1:17]) & 0xFF) ^ 0x5A) or data[18] != 0x03:
             return None
         frame.duration_s = data[5] | (data[6] << 8)
         frame.calories = data[7]
-        frame.distance_m = (data[9] | (data[10] << 8)) * 10.0
+        frame.distance_m = float(data[9] | (data[10] << 8))  # 1 m per unit
         frame.steps = data[11] | (data[12] << 8)
     return frame
